@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Creative Hub - Your personal poetry collection">
+    <title>Creative Hub - Poetry</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✨</text></svg>">
+    <style>
+        .poetry-hero {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            border-radius: var(--radius);
+            padding: 5rem 2rem;
+            margin-bottom: 4rem;
+            position: relative;
+            overflow: hidden;
+            color: white;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .poetry-hero::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.15) 0%, transparent 70%);
+            transform: rotate(45deg);
+        }
+        
+        .poetry-hero h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 3.5rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            z-index: 1;
+            text-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .poetry-hero p {
+            font-family: 'Inter', sans-serif;
+            font-size: 1.5rem;
+            max-width: 800px;
+            margin: 0 auto;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .poetry-stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin-top: 3rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-family: 'Playfair Display', serif;
+            font-size: 3rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 0.5rem;
+        }
+        
+        .stat-label {
+            font-size: 1rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            opacity: 0.8;
+        }
+        
+        .poetry-content {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            line-height: 1.8;
+            color: #334155;
+            margin-bottom: 1.5rem;
+            flex-grow: 1;
+            display: -webkit-box;
+            -webkit-line-clamp: 6;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .poetry-content::after {
+            content: '...';
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: linear-gradient(to right, rgba(255,255,255,0), white 20%);
+            padding-left: 10px;
+        }
+        
+        .poetry-featured {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            color: white;
+        }
+        
+        .poetry-featured .content-item-header {
+            background: rgba(255, 255, 255, 0.1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .poetry-featured .content-item-title {
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .poetry-featured .content-item-meta {
+            color: rgba(255, 255, 255, 0.8);
+        }
+        
+        .poetry-featured .content-preview {
+            color: rgba(255, 255, 255, 0.9);
+        }
+        
+        .poetry-featured .tag {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+        }
+        
+        .poetry-featured .tag:hover {
+            background: white;
+            color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .poetry-hero h2 {
+                font-size: 2.5rem;
+            }
+            
+            .poetry-hero p {
+                font-size: 1.25rem;
+            }
+            
+            .poetry-stats {
+                gap: 2rem;
+            }
+            
+            .stat-number {
+                font-size: 2rem;
+            }
+            
+            .poetry-featured {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Creative Hub</h1>
+        <nav>
+            <ul>
+                <li><a href="index.html">Home</a></li>
+                <li><a href="poetry.html" class="active">Poetry</a></li>
+                <li><a href="songs.html">Songs</a></li>
+                <li><a href="stories.html">Stories</a></li>
+            </ul>
+        </nav>
+    </header>
+    
+    <main>
+        <section class="poetry-hero">
+            <h2>Poetry Collection</h2>
+            <p>Where words dance and emotions find their voice through the art of verse</p>
+            <div class="poetry-stats">
+                <div class="stat-item">
+                    <span class="stat-number" id="poetry-count">0</span>
+                    <span class="stat-label">Poems</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="tags-count">0</span>
+                    <span class="stat-label">Tags</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number" id="words-count">0</span>
+                    <span class="stat-label">Words</span>
+                </div>
+            </div>
+        </section>
+        
+        <section class="content-header">
+            <h2>Your Poems</h2>
+            <div class="actions">
+                <button id="add-poetry-btn" class="btn btn-primary">
+                    <span>+</span> New Poem
+                </button>
+                <div class="search-container">
+                    <input type="text" id="poetry-search" placeholder="Search your poetry...">
+                </div>
+            </div>
+        </section>
+        
+        <section id="poetry-list" class="content-grid">
+            <!-- Poetry items will be loaded here dynamically -->
+        </section>
+    </main>
+    
+    <!-- Poetry Modal -->
+    <div id="add-poetry-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Poem</h2>
+                <button class="close">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="add-poetry-form">
+                    <div class="form-group">
+                        <label class="form-label" for="poem-title">Title</label>
+                        <input type="text" id="poem-title" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="poem-content">Content</label>
+                        <textarea id="poem-content" class="form-textarea" rows="10" required></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="poem-date">Date</label>
+                        <input type="date" id="poem-date" class="form-input" required>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="poem-tags">Tags (comma separated)</label>
+                        <input type="text" id="poem-tags" class="form-input">
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn btn-secondary" id="cancel-poetry-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Poem</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>&copy; 2023 Creative Hub. All rights reserved.</p>
+    </footer>
+    
+    <script src="script.js"></script>
+    <script src="poetry.js"></script>
+</body>
+</html>
