@@ -1,35 +1,41 @@
 # Creative Hub
 
-A personal web app for writing and managing poetry, songs and stories, built with Node.js, Express and SQLite.
+The poems, stories and songs of Junaid Ahmed Rupok (জুনাইদ আহমেদ রূপক), sorted by type and genre.
 
-## Features
+**Live site:** https://junaid-ahmed-rupok.github.io/creative-hub/
 
-- Create, read, update and delete poems, songs and stories
-- Audio upload for songs (Multer)
-- Search within each collection
-- Separate pages for poetry, songs and stories
+- 254 Bengali poems in 11 genres, with search by title or line
+- 12 short stories, including pieces written for the radio show "Suspense with RJ Rupok"
+- Original songs and covers
+- Bengali and English interface
+- No build step: plain HTML, CSS and JavaScript, served by GitHub Pages
 
-## API
+## Add a new work
 
-| Collection | Endpoints |
-|------------|-----------|
-| Poetry | `GET/POST /poetry`, `GET/PUT/DELETE /poetry/:id`, `GET /search/poetry/:query` |
-| Songs | `GET/POST /songs`, `GET/PUT/DELETE /songs/:id`, `GET /search/songs/:query` |
-| Stories | `GET/POST /stories`, `GET/PUT/DELETE /stories/:id`, `GET /search/stories/:query` |
+Edit one file on GitHub and commit. The site updates by itself.
 
-## Run it
+**Poem:** add an entry to `data/poems.json`.
 
-```bash
-npm install
-npm start        # or: npm run dev
+```json
+{"id":"k255","title":"শিরোনাম","genre":"prem","in":["সংকলন"],"text":"প্রথম লাইন\nদ্বিতীয় লাইন"}
 ```
 
-Then open http://localhost:3000 (set `PORT` to change it).
+Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`, `prokriti`, `bhoutik`, `hashi`, `rosona`, `jibon`, `adhyatmik`, `itihas`, `byango`, `kahini`.
 
-## Tech stack
+**Story:** the same in `data/stories.json`, with ids like `g013`. Genres: `bhoy`, `rohosso`, `monosto`, `somaj`, `prem-golpo`, `romyo`.
 
-Node.js, Express, SQLite, Multer, HTML, CSS, JavaScript.
+**Song:** add an entry to `data/songs.json`. Genres: `original`, `hindi`, `english`. Give either `"drive":"<Google Drive file id>"` (the file must be shared with "Anyone with the link") or `"audio":"assets/audio/<file>"`. For a cover, name the original artist in `"by"`. For an original, `"lyrics"` can hold the id of the matching poem.
 
-## Author
+## Run it locally
 
-Sarder Junaid Ahmed ([@Junaid-Ahmed-Rupok](https://github.com/Junaid-Ahmed-Rupok))
+```bash
+python3 -m http.server
+```
+
+## Earlier version
+
+`server.js`, `database.js` and `public/` are the first version of this project, a local Node.js and SQLite editor. The live site does not use them.
+
+## Rights
+
+All original poems, stories and songs © Sarder Junaid Ahmed. Covers belong to their original artists and writers. Fonts: Anek Bangla and Tiro Bangla, SIL Open Font License.
