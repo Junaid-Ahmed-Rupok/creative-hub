@@ -72,7 +72,7 @@ const el = (tag, at = {}, ...kids) => {
   return e;
 };
 
-const get = f => fetch(`data/${f}.json`).then(r => { if (!r.ok) throw r; return r.json(); });
+const get = f => fetch(`data/${f}.json`, { cache: 'no-cache' }).then(r => { if (!r.ok) throw r; return r.json(); });
 let poems, tales, songs;
 try { [poems, tales, songs] = await Promise.all(['poems', 'stories', 'songs'].map(get)); }
 catch { chrome(''); main.replaceChildren(el('p', { class: 'wrap page' }, t('fail'))); return; }

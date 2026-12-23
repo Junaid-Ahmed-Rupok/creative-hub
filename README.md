@@ -42,6 +42,8 @@ Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`,
 
 A new story needs a cover in `assets/covers.js`; without one it gets a plain cover.
 
+After changing a script or the stylesheet, raise the `?v=` number in `index.html` so that browsers fetch the new files.
+
 ## Run it locally
 
 ```bash
