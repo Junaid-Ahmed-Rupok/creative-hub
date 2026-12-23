@@ -129,7 +129,7 @@ footer{padding:2rem max(1.25rem,(100% - 76rem)/2);color:var(--soft);font-size:.9
 .progress{position:fixed;inset:0 0 auto;height:5px;background:var(--needle);transform:scaleX(0);transform-origin:0 0;z-index:5}
 @supports (animation-timeline:scroll()){.progress{animation:grow linear both;animation-timeline:scroll()}}
 @keyframes grow{to{transform:none}}
-.about{display:grid;grid-template-columns:minmax(0,40rem) minmax(0,16rem);gap:4rem;justify-content:space-between;align-items:start}
+.about{display:grid;grid-template-columns:minmax(0,36rem) minmax(0,26rem);gap:4rem;justify-content:space-between;align-items:start}
 .about p{margin-bottom:1.2rem;font-size:1.25rem;line-height:1.8}.about .btn{font-size:1.0625rem}
 .sec-hand{transform-origin:100px 100px;animation:turn 60s linear infinite}
 
@@ -410,7 +410,7 @@ footer{padding:2rem max(1.25rem,(100% - 76rem)/2);color:var(--soft);font-size:.9
  .name{font-size:11.7vw}.knobs{display:grid;grid-template-columns:1fr 1fr}.knobs .btn{width:auto;padding-inline:.5rem;text-align:center;justify-content:center}
  .posters{grid-template-columns:1fr 1fr}.posters li:nth-child(n){grid-column:auto}.posters li:nth-child(1){grid-column:1/-1}.posters a{height:12rem;padding:.8rem 1rem}
  .shelf{grid-template-columns:1fr 1fr;gap:1.75rem 1rem}.book b{font-size:1.2rem}
- .song,.about{grid-template-columns:1fr;gap:1.5rem}.song:nth-child(even) .deck{order:0}.clock{max-width:12rem;order:-1}
+ .song,.about{grid-template-columns:1fr;gap:1.5rem}.song:nth-child(even) .deck{order:0}.me{order:-1;max-width:26rem}
  .tale-head .wrap{grid-template-columns:7.5rem 1fr;gap:1.25rem;align-items:start}.tale-head h1{font-size:2.3rem}.tale-head .acts{grid-column:1/-1}
  .turn b{font-size:1.2rem}
 }
@@ -420,3 +420,5 @@ footer{padding:2rem max(1.25rem,(100% - 76rem)/2);color:var(--soft);font-size:.9
 @media(max-width:760px){.tale-head::before{background:var(--lo);opacity:.5}}
 
 .deck video{display:block;width:auto;height:auto;max-width:100%;max-height:min(80vh,46rem);margin:0 auto;border-radius:8px;background:#000;box-shadow:0 18px 32px -14px rgba(20,30,24,.55)}
+
+.me{display:grid;grid-template-columns:minmax(0,9.5rem) minmax(0,1fr);gap:1.75rem;align-items:center}.print{display:block;width:100%;height:auto;background:#fff;padding:.6rem;border-radius:3px;box-shadow:0 18px 30px -12px rgba(20,30,24,.5),0 1px 3px rgba(20,30,24,.25)}.print:not(.small){grid-column:1/-1}.print.small{padding:.45rem}.me .clock{max-width:11.5rem;margin:auto}

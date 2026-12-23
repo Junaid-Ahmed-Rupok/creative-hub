@@ -49,6 +49,7 @@ const UI = {
   n_suicide: ['এই কবিতায় আত্মহত্যার উল্লেখ আছে।', 'This poem refers to suicide.'],
   fail: ['লেখাগুলো আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।', 'The works could not be loaded. Check your connection and reload the page.'],
   missing: ['এই লেখাটি পাওয়া যায়নি।', 'That page does not exist.'], home: ['প্রথম পাতায় ফিরুন', 'Go to the home page'],
+  meDesk: ['হেডফোন পরে ল্যাপটপে কাজ করছেন জুনাইদ আহমেদ রূপক, আঁকা ছবি', 'Illustration of Junaid Ahmed Rupok at his laptop, wearing headphones'], mePhoto: ['জুনাইদ আহমেদ রূপক', 'Junaid Ahmed Rupok'],
   bio: [[
     'আমি জুনাইদ আহমেদ রূপক। বাংলায় কবিতা ও ছোটগল্প লিখি, গান লিখি, সুর করি আর গাই।',
     '২০২১ সালে রেডিও কথাবন্ধুতে প্রতি বৃহস্পতিবার রাত এগারোটায় "Suspense with RJ Rupok" অনুষ্ঠানটি করতাম। গল্পগুলো নিজেই লিখতাম, নিজেই পড়তাম। রেডিও রুয়েটেও অনুষ্ঠান করেছি।',
@@ -258,7 +259,8 @@ const views = {
   songs: () => { look('prem'); return [head('x-prem', el('h1', {}, t('songs')), el('p', { class: 'sub' }, t('songsSub'))), el('div', { class: 'wrap page' }, songs.map(songItem))]; },
   about: () => { look('adhyatmik'); const c = el('div', { class: 'clock' });
     c.innerHTML = '<img src="assets/film/clock.webp" alt="" width="550" height="550"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M97.6 60h4.8v52h-4.8z" transform="rotate(-30 100 100)"/><path d="M98.2 38h3.6v75h-3.6z"/><path class="sec-hand" d="M99.3 34h1.4v84h-1.4z" fill="#a3151f"/><circle cx="100" cy="100" r="4.6"/></svg>';
-    return [head('x-adhyatmik', el('h1', {}, t('about')), el('p', { class: 'sub' }, t('lead'))), el('div', { class: 'wrap page about' }, el('div', {}, t('bio').map(p => el('p', {}, p)), el('p', {}, el('a', { class: 'btn', href: 'https://junaid-ahmed-rupok.github.io/My-World/' }, t('portfolio')))), c)]; }
+    return [head('x-adhyatmik', el('h1', {}, t('about')), el('p', { class: 'sub' }, t('lead'))), el('div', { class: 'wrap page about' }, el('div', {}, t('bio').map(p => el('p', {}, p)), el('p', {}, el('a', { class: 'btn', href: 'https://junaid-ahmed-rupok.github.io/My-World/' }, t('portfolio')))),
+      el('div', { class: 'me' }, el('img', { class: 'print', src: 'assets/me/junaid-desk.webp', alt: t('meDesk'), width: 1002, height: 1122 }), el('img', { class: 'print small', src: 'assets/me/junaid.webp', alt: t('mePhoto'), width: 300, height: 400 }), c))]; }
 };
 
 // Prose is stored exactly as written; a space after punctuation is added only on screen so long lines can wrap.
