@@ -114,6 +114,6 @@ const Scenes = (() => {
   function wake() { if (!raf && !still) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   addEventListener('resize', () => { for (const s of live) if (s.on) { s.size(); s.paint(0); } });
   document.addEventListener('visibilitychange', wake);
-  return { LOOK, Scene, glow, mouse, add: (k, v) => { KIND[k] = v; }, wake, task: f => { tasks.add(f); wake(); }, get still() { return still; }, set still(v) { still = v; wake(); },
+  return { LOOK, Scene, glow, mouse, add: (k, v) => { KIND[k] = v; }, get: k => KIND[k], nudge() { for (const s of live) if (s.on) s.paint(0); wake(); }, wake, task: f => { tasks.add(f); wake(); }, get still() { return still; }, set still(v) { still = v; wake(); },
     snapshot(ctx, k, w, h) { const K = KIND[k]; K.draw(ctx, w, h, 3.2, 0, K.make(1), base(k).fg, base(k).lo, 7); } };
 })();

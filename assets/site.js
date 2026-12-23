@@ -31,7 +31,7 @@ const UI = {
   close: ['বন্ধ করুন', 'Close'], pause: ['থামান', 'Pause'], resume: ['চালান', 'Play'], again: ['আবার দেখুন', 'Watch again'],
   open: ['পড়া শুরু করুন', 'Start reading'], stationsSub: ['এগারোটি বিষয়। প্রতিটির নিজের আবহ আছে।', 'Eleven subjects, each with its own weather.'],
   dial: ['কবিতার ডায়াল', 'Poem dial'], read: ['পুরোটা পড়ুন', 'Read the poem'], prev: ['আগেরটা', 'Previous'], next: ['পরেরটা', 'Next'],
-  enter: ['ভেতরে ঢুকুন', 'Step inside'], chance: ['যেকোনো একটি কবিতা', 'Surprise me'], findIn: ['এই ভাগে খুঁজুন', 'Search in this genre'], nextScene: ['পরের দৃশ্য', 'Next scene'], allGenres: ['সব বিষয়', 'All genres'], results: ['খোঁজার ফল', 'Search results'],
+  care: ['ভয়ের দৃশ্য আছে', 'Frightening scenes'], enter: ['ভেতরে ঢুকুন', 'Step inside'], chance: ['যেকোনো একটি কবিতা', 'Surprise me'], findIn: ['এই ভাগে খুঁজুন', 'Search in this genre'], nextScene: ['পরের দৃশ্য', 'Next scene'], allGenres: ['সব বিষয়', 'All genres'], results: ['খোঁজার ফল', 'Search results'],
   poemsSub: ['বিষয় ধরে সাজানো।', 'Sorted by subject.'],
   storiesSub: ['ভয়, রহস্য, মন আর সংসারের গল্প। কয়েকটি রেডিওতে পড়া।', 'Horror, mystery, the mind and the household. Some were first read on radio.'],
   songsSub: ['নিজের লেখা ও সুর করা গান, সঙ্গে প্রিয় কিছু গানের কভার।', 'Songs I wrote and composed, and covers of songs I love.'],
@@ -95,11 +95,12 @@ function chrome(path) {
     a.getAttribute('href') === '#/' + path ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
 }
 
-const TICK = 14, body = document.body;
+const TICK = 20, body = document.body;
 let still = Scenes.still;
 try { if (localStorage.getItem('still')) still = localStorage.getItem('still') === '1'; } catch {}
 const setStill = v => { still = v; Scenes.still = v; body.classList.toggle('still', v); const b = $('#motion'); b.setAttribute('aria-label', t(v ? 'start' : 'stop')); b.title = t(v ? 'start' : 'stop'); b.classList.toggle('off', v); };
 const look = k => { const l = Scenes.LOOK[k] || { bg: '#3d0f1a', lo: '#1c060b', fg: '242,194,48' }; const s = document.documentElement.style; s.setProperty('--bg', l.bg); s.setProperty('--lo', l.lo); s.setProperty('--fg', `rgb(${l.fg})`); $('meta[name=theme-color]').content = l.bg; };
+const still_ = g => el('img', { class: 'scene shotimg', src: `assets/film/poster-${g}.webp`, alt: '', loading: 'lazy' });
 const scene = (k, cls = '') => el('canvas', { class: 'scene ' + cls, 'data-k': k });
 const wake = root => root.querySelectorAll('canvas[data-k]').forEach(c => { c._scene || new Scenes.Scene(c, c.dataset.k, c.closest('.posters') ? 2.6 : 1); });
 // Text that arrives a word at a time.
@@ -112,7 +113,7 @@ function radio() {
   let step = Math.floor(Math.random() * tour.length), at = tour[step], genre = '', touched = -1e9, settle, fly = 0;
   const tape = el('div', { class: 'tape', tabindex: 0, role: 'slider', 'aria-label': t('dial'), 'aria-valuemin': 1, 'aria-valuemax': order.length },
     keys.map(g => el('div', { class: 'band', style: `width:${poems.filter(p => p.genre === g).length * TICK}px` }, el('b', {}, L(POEM[g])))));
-  const h = el('h2', { lang: 'bn' }), v = el('p', { class: 'v', lang: 'bn' }), tag = el('a', { class: 'tag' }), wave = el('canvas', { class: 'wave', 'aria-hidden': 'true' }), bg = scene(order[at].genre);
+  const h = el('h2', { lang: 'bn' }), v = el('p', { class: 'v', lang: 'bn' }), tag = el('a', { class: 'tag' }), wave = el('canvas', { class: 'wave', 'aria-hidden': 'true' }), bg = scene('x-' + order[at].genre);
   const go = el('a', { class: 'btn o' }, t('read')), play = el('button', { class: 'btn', type: 'button', onclick: () => { hands(); perform(order[at]); } }, t('perform'));
   const root = el('section', { class: 'air dark' + (switchedOn || still ? '' : ' boot') });
   const verse = () => { v.replaceChildren(...lines(order[at]).slice(0, 2).flatMap((l, i) => [el('span', { class: 'ln' }, words(l, i * 420))])); root.classList.remove('seek'); };
@@ -120,7 +121,7 @@ function radio() {
     const p = order[at];
     h.textContent = p.title; go.href = '#/' + p.id; tag.href = '#/poems/' + p.genre; tag.textContent = L(POEM[p.genre]);
     tape.setAttribute('aria-valuenow', at + 1); tape.setAttribute('aria-valuetext', `${p.title}, ${L(POEM[p.genre])}`);
-    if (p.genre !== genre) { genre = p.genre; look(genre); if (bg._scene) { bg.classList.add('swap'); setTimeout(() => { bg._scene.kind(genre); bg.classList.remove('swap'); }, still ? 0 : 260); } else bg.dataset.k = genre; }
+    if (p.genre !== genre) { genre = p.genre; look(genre); if (bg._scene) { bg.classList.add('swap'); setTimeout(() => { bg._scene.kind('x-' + genre); bg.classList.remove('swap'); }, still ? 0 : 260); } else bg.dataset.k = 'x-' + genre; }
     clearTimeout(settle); if (still) verse(); else { root.classList.add('seek'); settle = setTimeout(verse, 170); }
   };
   const pos = i => i * TICK + TICK / 2;
@@ -223,9 +224,8 @@ const cover = w => { const d = el('div', { class: 'cover' }); d.innerHTML = Cove
 const book = w => el('li', {}, el('a', { href: '#/' + w.id, class: 'book' }, cover(w), el('b', { lang: 'bn' }, w.title),
   el('small', {}, `${L(TALE[w.genre])}, ${w.excerpt ? t('excerpt') : num(mins(w)) + ' ' + t('mins')}`)));
 
-const TAPE = { s001: ['#7d1420', '#f2c230'], s002: ['#0e4543', '#f0a08c'], s003: ['#251f5c', '#8fd3ea'], s004: ['#231417', '#d9713a'] };
 function songItem(s) {
-  const deck = el('div', { class: 'deck' }), art = el('div', { class: 'tapeart' }); art.innerHTML = Covers.tape(TAPE[s.id] || TAPE.s001);
+  const deck = el('div', { class: 'deck' }), art = el('div', { class: 'tapeart' }); art.innerHTML = `<img src="assets/film/tape${songs.indexOf(s) % 4}.webp" alt="" width="880" height="564"><img class="reel" src="assets/film/reel.webp" alt=""><img class="reel r" src="assets/film/reel.webp" alt="">`;
   art.append(el('b', {}, s.title));
   let act;
   if (s.audio) {
@@ -244,19 +244,19 @@ function songItem(s) {
 const views = {
   '': () => [radio(),
     el('section', { class: 'sec wrap' }, el('h2', {}, t('poems')), el('p', { class: 'sub' }, t('stationsSub')),
-      el('ul', { class: 'posters' }, keys.map(g => { const l = Scenes.LOOK[g]; return el('li', {}, el('a', { href: '#/poems/' + g, style: `--bg:${l.bg};--lo:${l.lo};--fg:rgb(${l.fg})` }, scene(g), el('b', {}, L(POEM[g])), el('span', {}, `${num(poems.filter(p => p.genre === g).length)} ${lang === 'en' ? 'poems' : 'টি কবিতা'}`))); }))),
+      el('ul', { class: 'posters' }, keys.map(g => { const l = Scenes.LOOK[g]; return el('li', {}, el('a', { href: '#/poems/' + g, style: `--bg:${l.bg};--lo:${l.lo};--fg:rgb(${l.fg})` }, still_(g), el('b', {}, L(POEM[g])), el('span', {}, `${num(poems.filter(p => p.genre === g).length)} ${lang === 'en' ? 'poems' : 'টি কবিতা'}`))); }))),
     el('section', { class: 'sec wrap' }, el('h2', {}, t('stories')), el('p', { class: 'sub' }, t('storiesSub')),
       el('ul', { class: 'shelf' }, ['অনিমেষের পুকুর', 'মুখোশ', 'বাসন্তী', 'নন্দিনী'].map(n => tales.find(w => same(w.title, n))).filter(Boolean).map(book)), el('p', { class: 'more' }, el('a', { class: 'btn', href: '#/stories' }, t('allStories')))),
     el('section', { class: 'sec wrap' }, el('h2', {}, t('songs')), el('p', { class: 'sub' }, t('songsSub')), songItem(songs[0]), el('p', { class: 'more' }, el('a', { class: 'btn', href: '#/songs' }, t('allSongs'))))],
 
   poems: g => POEM[g] ? chamber(g) : theatre(),
 
-  stories: () => { look('bhoutik'); return [head('bhoutik', el('h1', {}, t('stories')), el('p', { class: 'sub' }, t('storiesSub'))),
+  stories: () => { look('bhoutik'); return [head('x-corridor', el('h1', {}, t('stories')), el('p', { class: 'sub' }, t('storiesSub'))),
     el('div', { class: 'wrap page' }, el('ul', { class: 'shelf' }, Object.keys(TALE).flatMap(g => tales.filter(w => w.genre === g)).map(book)))]; },
-  songs: () => { look('prem'); return [head('prem', el('h1', {}, t('songs')), el('p', { class: 'sub' }, t('songsSub'))), el('div', { class: 'wrap page' }, songs.map(songItem))]; },
+  songs: () => { look('prem'); return [head('x-prem', el('h1', {}, t('songs')), el('p', { class: 'sub' }, t('songsSub'))), el('div', { class: 'wrap page' }, songs.map(songItem))]; },
   about: () => { look('adhyatmik'); const c = el('div', { class: 'clock' });
-    c.innerHTML = `<svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="96" fill="#f2c230"/>${[...Array(12)].map((_, i) => `<path d="M97 12h6v${i % 3 ? 10 : 20}h-6z" fill="#231417" transform="rotate(${i * 30} 100 100)"/>`).join('')}<path d="M95 52h10v54H95z" fill="#231417" transform="rotate(-30 100 100)"/><path d="M97 26h6v80h-6z" fill="#231417"/><path class="sec-hand" d="M98.5 22h3v96h-3z" fill="#cf1f2e"/><circle cx="100" cy="100" r="8" fill="#cf1f2e"/></svg>`;
-    return [head('adhyatmik', el('h1', {}, t('about')), el('p', { class: 'sub' }, t('lead'))), el('div', { class: 'wrap page about' }, el('div', {}, t('bio').map(p => el('p', {}, p)), el('p', {}, el('a', { class: 'btn', href: 'https://junaid-ahmed-rupok.github.io/My-World/' }, t('portfolio')))), c)]; }
+    c.innerHTML = '<img src="assets/film/clock.webp" alt="" width="550" height="550"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M97.6 60h4.8v52h-4.8z" transform="rotate(-30 100 100)"/><path d="M98.2 38h3.6v75h-3.6z"/><path class="sec-hand" d="M99.3 34h1.4v84h-1.4z" fill="#a3151f"/><circle cx="100" cy="100" r="4.6"/></svg>';
+    return [head('x-adhyatmik', el('h1', {}, t('about')), el('p', { class: 'sub' }, t('lead'))), el('div', { class: 'wrap page about' }, el('div', {}, t('bio').map(p => el('p', {}, p)), el('p', {}, el('a', { class: 'btn', href: 'https://junaid-ahmed-rupok.github.io/My-World/' }, t('portfolio')))), c)]; }
 };
 
 // Prose is stored exactly as written; a space after punctuation is added only on screen so long lines can wrap.
@@ -271,7 +271,7 @@ function reader(w) {
     song && el('a', { class: 'btn', href: '#/songs' }, t('sungLink')), shareBtn(w), el('button', { class: 'btn o', type: 'button', onclick: () => picture(w) }, t('image')));
   if (poem) look(w.genre); else { const c = Covers.color(w.title); look('bhoutik'); document.documentElement.style.setProperty('--bg', '#1b2440'); }
   const top = poem ? head('x-' + w.genre, el('h1', { lang: 'bn' }, words(w.title, 0, 110)), meta, acts)
-    : el('header', { class: 'head tale-head' }, scene('bhoutik'), el('div', { class: 'wrap' }, cover(w), el('div', {}, el('h1', { lang: 'bn' }, words(w.title, 0, 110)), meta, acts)));
+    : el('header', { class: 'head tale-head' }, scene('x-corridor'), el('div', { class: 'wrap' }, cover(w), el('div', {}, el('h1', { lang: 'bn' }, words(w.title, 0, 110)), meta, acts)));
   return [!poem && el('div', { class: 'progress', 'aria-hidden': 'true' }), top,
     el('article', { class: 'sheet ' + (poem ? 'poem' : 'tale'), lang: 'bn' }, w.note && el('div', { class: 'note', lang }, t('n_' + w.note)), text, el('p', { class: 'sign' }, UI.name[0])),
     el('nav', { class: 'turn wrap', 'aria-label': `${t('prev')}, ${t('next')}` }, near(set[i - 1], 'prev'), near(set[i + 1], 'next'))].filter(Boolean);
@@ -286,7 +286,7 @@ let lastAct = 0;
 function theatre() {
   let at = -1, timer, held = -1e9;
   const bg = scene('x-' + keys[lastAct]), h = el('a', { class: 'ttl', lang: 'bn' }), v = el('p', { class: 'v', lang: 'bn' }), go = el('a', { class: 'btn' }, t('enter'));
-  const names = keys.map((g, i) => el('a', { href: '#/poems/' + g, onpointerenter: e => { if (e.pointerType === 'mouse') { hold(); show(i); } }, onfocus: () => { hold(); show(i); } }, el('b', {}, L(POEM[g])), el('small', {}, num(inGenre(g).length))));
+  const names = keys.map((g, i) => el('a', { href: '#/poems/' + g, onpointerenter: e => { if (e.pointerType === 'mouse') { hold(); show(i); } }, onfocus: () => { hold(); show(i); } }, el('b', {}, L(POEM[g])), el('small', {}, num(inGenre(g).length)), g === 'bhoutik' && el('small', { class: 'care' }, t('care'))));
   const hold = () => { held = performance.now(); };
   const show = i => {
     if (i === at) return; const first = at < 0, g = keys[i], p = face(g); at = lastAct = i;
@@ -316,11 +316,11 @@ const PROP = {
   bidroho: () => [bit('heat')], // a poster that burns from below
   prem: () => [bit('back'), bit('flap'), bit('front'), bit('seal')], // a sealed letter
   prokriti: (p, i) => [bit('hill'), bit('fog'), ...[12, 31, 54, 73, 90].map((x, k) => el('i', { class: 'run', 'aria-hidden': 'true', style: `left:${(x + i * 7) % 96}%;animation-delay:${-k * 1.3 - i * .4}s` }))], // a fogged window
-  bhoutik: () => [svg('eyes', '0 0 60 20', '<ellipse cx="17" cy="10" rx="9" ry="7"/><ellipse cx="43" cy="10" rx="9" ry="7"/><path d="M17 4v12M43 4v12"/>'), bit('leaf l'), bit('leaf r')], // a door
-  hashi: (p, i) => [svg('pal', '0 0 120 130', `<g class="legs"><path d="M44 96v22h-10M76 96v22h10"/></g><text x="60" y="98" text-anchor="middle">${p.title.match(/[\u0985-\u09b9\u09dc-\u09df]\u09bc?/)[0]}</text><circle cx="46" cy="24" r="13"/><circle cx="74" cy="24" r="13"/><g class="pup"><circle cx="48" cy="26" r="6"/><circle cx="76" cy="26" r="6"/></g>`)], // a letter that jumps
-  rosona: () => [bit('plate'), svg('mist', '0 0 100 80', '<path d="M30 80C10 55 50 45 30 0M52 80C32 55 72 40 52 0M74 80C54 55 94 45 74 0"/>'), svg('lid', '0 0 200 110', '<circle cx="100" cy="12" r="10"/><path d="M6 104C8 44 50 22 100 22s92 22 94 82z"/><path class="shine" d="M34 84C40 56 58 42 84 38"/>')], // a covered plate
+  bhoutik: () => [bit('her'), bit('leaf l'), bit('leaf r')], // a door
+  hashi: (p, i) => { const L = 'কখগঘচছজঝটঠডভমল', k = [...p.title].map(c => L.indexOf(c)).find(n => n >= 0) ?? i % 14; return [el('i', { class: 'toy', 'aria-hidden': 'true', style: `--k2:${(k * 2) / 27 * 100}` }), bit('shade')]; }, // a toy letter that jumps
+  rosona: () => [bit('plate'), svg('mist', '0 0 100 80', '<path d="M30 80C10 55 50 45 30 0M52 80C32 55 72 40 52 0M74 80C54 55 94 45 74 0"/>'), bit('lid')], // a covered plate
   jibon: p => [el('i', { class: 'twin', 'aria-hidden': 'true' }, p.title), bit('drop1'), bit('drop1 d2'), bit('drop1 d3')], // a name over still water
-  adhyatmik: () => [svg('diya', '0 0 120 90', '<path class="fl" d="M60 4c14 18 14 30 0 40-14-10-14-22 0-40z"/><path class="fi" d="M60 20c7 9 7 17 0 23-7-6-7-14 0-23z"/><path d="M8 46h104c-4 26-24 38-52 38S12 72 8 46z"/><path class="rim" d="M8 46h104l-3 10H11z"/>')], // a lamp
+  adhyatmik: () => [bit('diya'), el('i', { class: 'fl', 'aria-hidden': 'true' }, el('i'), el('i'))], // a lamp
   itihas: () => [bit('holes a'), bit('holes b'), bit('leak')], // a strip of film
   byango: () => [bit('str s1'), bit('str s2')], // a notice hung on two strings
   kahini: () => [bit('rod'), bit('sheetw'), bit('rod low')] // a scroll
@@ -337,7 +337,7 @@ function chamber(g) {
   const sift = e => { const f = e.target.value.normalize('NFC').toLowerCase().trim(); let n = 0; [...grid.children].forEach((c, k) => { const ok = !f || hay(set[k]).includes(f); c.hidden = !ok; n += ok; }); none.hidden = !!n; };
   return [el('header', { class: 'open-' + g + ' overture dark' }, scene('x-' + g), el('div', { class: 'wrap' }, el('h1', {}, words(L(POEM[g]), 700, 160)), el('p', { class: 'v', lang: 'bn' }, lines(f0).slice(0, 2).map((l, k) => el('span', { class: 'ln' }, words(l, 1300 + k * 420)))), el('div', { class: 'acts' }, el('button', { class: 'btn', type: 'button', onclick: () => perform(f0) }, t('perform')), el('a', { class: 'btn o', href: '#/poems' }, t('allGenres'))))),
     el('section', { class: 'chamber' }, el('div', { class: 'wrap' }, el('div', { class: 'ask' }, el('p', {}, count(g)), el('input', { class: 'find', type: 'search', placeholder: t('findIn'), 'aria-label': t('findIn'), oninput: sift })), grid, none)),
-    el('a', { class: 'nextup', href: '#/poems/' + nx, style: `--bg:${N.bg};--lo:${N.lo};--fg:rgb(${N.fg})` }, scene('x-' + nx), el('span', { class: 'wrap' }, el('span', {}, t('nextScene')), el('b', {}, L(POEM[nx]))))];
+    el('a', { class: 'nextup', href: '#/poems/' + nx, style: `--bg:${N.bg};--lo:${N.lo};--fg:rgb(${N.fg})` }, still_(nx), el('span', { class: 'wrap' }, el('span', {}, t('nextScene')), el('b', {}, L(POEM[nx]))))];
 }
 
 let first = true;
@@ -346,7 +346,7 @@ function render() {
   const w = byId[a];
   chrome(w ? (a[0] === 'k' ? 'poems' : 'stories') : a); setStill(still);
   $('dialog.stage')?.close();
-  let v = w ? reader(w) : views[a] ? views[a](b) : (look(), [head('bhoutik', el('h1', {}, t('missing')), el('a', { class: 'btn', href: '#/' }, t('home')))]);
+  let v = w ? reader(w) : views[a] ? views[a](b) : (look(), [head('x-corridor', el('h1', {}, t('missing')), el('a', { class: 'btn', href: '#/' }, t('home')))]);
   main.replaceChildren(...[v].flat()); wake(main);
   document.title = (w ? w.title + ' | ' : a && views[a] ? t(a) + ' | ' : '') + t('name');
   scrollTo(0, 0);

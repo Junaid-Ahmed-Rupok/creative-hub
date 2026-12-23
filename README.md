@@ -35,6 +35,7 @@ Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`,
 
 - `assets/scenes.js`: the animated scenes and the colours of each genre
 - `assets/stages.js`: the full-screen set piece of each genre, used on the poems pages and in "Watch this poem"
+- `assets/film.js`: the realistic version of those set pieces. It lights and animates images rendered in 3D (`assets/film`) with live fire, smoke, rain, water and fog. Browsers without WebGL get the drawn scenes instead
 - `assets/covers.js`: story covers (keyed by story title) and the cassette
 - `assets/site.js`: pages, dial, performance mode, sharing
 - `assets/site.css`: styles and cover motion
@@ -53,4 +54,4 @@ python3 -m http.server
 
 ## Rights
 
-All original poems, stories and songs © Sarder Junaid Ahmed. Covers belong to their original artists and writers. Fonts: Anek Bangla and Tiro Bangla, SIL Open Font License.
+All original poems, stories and songs © Sarder Junaid Ahmed. Covers belong to their original artists and writers. Fonts: Anek Bangla and Tiro Bangla, SIL Open Font License. The images in `assets/film` were rendered in Blender for this site; the human figures use the MakeHuman base mesh (CC0).
