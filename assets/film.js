@@ -53,7 +53,7 @@ vec4 flame(vec2 p,float w,float t){p.x/=w;float y=p.y;vec2 q=vec2(p.x*2.6,y*2.1-
   const HILL = .575, SCENE = {
     bhoutik: { need: ['ghost0', 'ghost1', 'ghost2', 'ghost3', 'ghost4', 'ghost5'], first: ['ghost0'],
       draw(s) {
-        const { c, w, h, t, a } = s, cy = this.calm ? 17 : 25, A = a % cy, cut = this.calm ? [0, 7, 12, cy] : [0, 4.6, 8.6, 12.6, 16.8, 21.6, cy]; let k = 0; while (k < cut.length - 2 && A >= cut[k + 1]) k++;
+        const { c, w, h, t, a } = s, cy = this.calm ? 17 : 25, A = a % cy, cut = this.empty ? [0, cy] : this.calm ? [0, 7, 12, cy] : [0, 4.6, 8.6, 12.6, 16.8, 21.6, cy]; let k = 0; while (k < cut.length - 2 && A >= cut[k + 1]) k++;
         const into = A - cut[k], left = cut[k + 1] - A; let lit = 1;
         // The bulb: it stutters, then dies. When it returns something has changed.
         const buzz = sin(t * 31) * sin(t * 17.3) > .82 ? .55 : 1; lit = min(1, into / .12) * buzz * (left < .55 ? (sin(left * 26) > -.2 ? .5 : .12) : 1); if (left < .2) lit = 0; if (k === 3 && left < 1.5) lit = 0; if (k > 0 && k < 4 && into < .3) lit *= sin(into * 44) > 0 ? 1 : .15; if (k === 5) lit = into > 2.4 ? 0 : 1; if (k === 4) lit = sm(0, 2.6, into) * (sin(t * 19) > .93 ? .4 : 1);
@@ -145,19 +145,60 @@ vec2 p=(u-V.xy)*as/V.w;float y=p.y;if(y>-.04){float wd=.17+y*.42;vec2 q=vec2(p.x
   };
 
   Scenes.LOOK.corridor = Scenes.LOOK.bhoutik; SCENE.corridor = { ...SCENE.bhoutik, need: ['ghost0', 'ghost1', 'ghost2'], calm: true };
+
+  // Scenes for the stories. Each one is staged from the story itself.
+  const tints = {}, tint = (n, f) => tints[n + f] ??= (() => { const i = img[n], k = document.createElement('canvas'); k.width = i.naturalWidth; k.height = i.naturalHeight; const x = k.getContext('2d'); x.filter = f; x.drawImage(i, 0, 0); return k; })();
+  // Open sky with a low sun: hi and lo colour the sky, sun and glow the light, at places it.
+  const SKY = (hi, lo, sun, glow, at, r) => `void main(){vec2 p=vec2((u.x-X)*R.x/R.y,u.y);vec3 c=mix(${lo},${hi},smoothstep(.08,.95,u.y));vec2 m=p-${at};float d=length(m);c+=${glow}*(.62*exp(-d*3.6)+.30*exp(-d*1.1));c=mix(c,${sun},smoothstep(${r},${r}*.93,d));vec2 q=p*vec2(.85,2.9)+vec2(T*.014,0.);float w=f3(q*1.8);float s=f5(q+w*.8),s2=f5(q+vec2(0.,.12)*clamp(m.y*6.,-1.,1.)+w*.8);float k=smoothstep(.50,.80,s);float l=clamp((s-s2)*3.+.5,0.,1.);c=mix(c,mix(${lo}*.62,min(${sun},vec3(1.5,1.3,.95)),l*(.35+.65*exp(-d*1.2))),k*.62*smoothstep(.12,.35,u.y));gl_FragColor=vec4(aces(c),1);}`;
+  const AIR = (mist, a) => `void main(){vec2 p=vec2((u.x-X)*R.x/R.y,u.y);vec3 c=texture2D(S,u).rgb;float m=f5(p*vec2(1.1,3.)+vec2(T*.03,0.)+f3(p*2.));c=mix(c,${mist},smoothstep(.40,.95,m)*smoothstep(.42,.05,u.y)*${a});gl_FragColor=vec4(post(c,.03),1);}`;
+  const ground = (c, w, h, x, g, f, base) => { const i = tint('hill', f), W = max(w * 1.75, h * 2.4), H = W * i.height / i.width; c.drawImage(i, x - W * .5, g - H * HILL, W, H); c.fillStyle = base; c.fillRect(0, g + H * (1 - HILL) - 2, w, h); };
+  const TALES = {
+    // প্রিয়া: Ishan and Parvati, hand in hand, before the afternoon is over.
+    bikel: { from: 'prem', need: ['hill', 'lover0', 'lover1'], make: SCENE.prem.make, over: SCENE.prem.over,
+      back: SKY('vec3(.30,.44,.62)', 'vec3(1.02,.56,.26)', 'vec3(3.4,2.5,1.25)', 'vec3(1.,.62,.26)', 'vec2(0.,.50)', '.17'),
+      draw(s) { const { c, w, h, t, a } = s, x = at(w, h, .55) * w, k = .5 - .5 * cos(a * .4 + 1.2), H = min(h * .42, w * .66), g = h * .885, gap = H * (.425 + k * .03), st = sin(t * 1.1) * H * .004, f = 'brightness(1.12) saturate(1.05) sepia(.22)';
+        spr(c, tint('lover0', f), x - gap + H * .16, g + h * .012, H * 1.04 + st); spr(c, tint('lover1', f), x + gap + H * .05, g + h * .012, H * .97 - st); ground(c, w, h, x, g, 'brightness(3.4) sepia(1) saturate(2.2) hue-rotate(18deg)', '#2a1a06'); },
+      front: AIR('vec3(1.,.70,.38)', '.42') },
+    // অনিমেষের পুকুর: a figure stands in the moonlit pond, and goes under.
+    pukur: { from: 'jibon', need: ['man'], hz: .62, back: SCENE.kahini.back,
+      draw(s) { const { c, w, h, t, a } = s, hz = .62, x = at(w, h, .55) * w + h * .10, H = min(h * .40, w * .6), y = h * (hz + .10), T = (a + 3) % 26, sink = T < 9 ? .22 : T < 19 ? .22 + sm(9, 19, T) * .84 : 1.06 - sm(23, 26, T) * .84; s.hz = hz; mirror(c, w, h, hz); s.l = (T % 26) / 26;
+        const k = tint('man', 'brightness(.34) contrast(1.1)'), W = k.width / k.height * H, up = max(0, 1 - sink); s.p = [k, x, y, H, W, up]; if (up > 0) { c.save(); c.globalAlpha = .7; c.translate(x, y); c.scale(1, -1); c.drawImage(k, 0, 0, k.width, k.height * up, -W / 2, -H * up, W, H * up); c.restore(); } },
+      front: WATER('vec3(.62,.84,.86)', 'vec3(.003,.014,.014)', '1.3') + `if(y>=H){vec2 e=vec2((u.x-X)*R.x/R.y-.10,(y-H-.10)*3.2);float r=length(e),a=0.;for(int i=0;i<3;i++){float k=fract(T*.16+float(i)*.333);a+=smoothstep(.018,0.,abs(r-k*.55))*(1.-k);}c+=vec3(.42,.58,.58)*a*.3;}float m=f5(vec2((u.x-X)*3.-T*.04,u.y*7.)+f3(u*4.+T*.05));c=mix(c,vec3(.16,.24,.26),smoothstep(.40,.9,m)*smoothstep(.30,.0,abs(y-H))*.6);gl_FragColor=vec4(post(c,.04),1);}`,
+      over(s) { const { c } = s; if (!s.p || s.p[5] <= 0) return; const [k, x, y, H, W, up] = s.p; c.drawImage(k, 0, 0, k.width, k.height * up, x - W / 2, y - H * up, W, H * up); } },
+    // বাসন্তী: he waits; she comes and goes, and the water never reflects her.
+    basonti: { from: 'jibon', need: ['man', 'lover1'], hz: .60, back: SCENE.jibon.back,
+      draw(s) { const { c, w, h } = s, H = min(h * .36, w * .56), y = h * .655, x = at(w, h, .5) * w; s.hz = .6; mirror(c, w, h, .6); spr(c, img.man, x - H * .42, y, H, .8, -1); s.m = [x, y, H]; },
+      front: SCENE.jibon.front.replace('u.x-X)*R.x/R.y,(y-H-.055)', 'u.x-X)*R.x/R.y+.15,(y-H-.055)'),
+      over(s) { if (!s.m) return; const { c, t, a } = s, [x, y, H] = s.m, v = sm(-.5, .6, sin(a * .42 - .6)); spr(c, img.man, x - H * .42, y, H); if (v > 0) { c.save(); c.filter = `blur(${((1 - v) * 7).toFixed(1)}px)`; spr(c, img.lover1, x + H * .56, y - sin(t * 1.1) * H * .012, H * .95, v * .86); c.restore(); } } },
+    // তৃতীয় পুরুষ: a man recites under the noon sun of Choitro, and only one listener hears something else.
+    choitro: { from: 'byango', need: ['hill', 'lover0', 'audience'],
+      back: SKY('vec3(.80,.62,.36)', 'vec3(1.15,.78,.40)', 'vec3(4.5,3.6,2.2)', 'vec3(1.,.78,.42)', 'vec2(.34,.80)', '.085'),
+      draw(s) { const { c, w, h, t } = s, x = at(w, h, .5) * w, H = min(h * .40, w * .62), g = h * .74; spr(c, tint('lover0', 'brightness(.8) sepia(.75) saturate(.8)'), x, g + h * .012, H * (1 + sin(t * 1.3) * .004)); ground(c, w, h, x, g, 'brightness(4.4) sepia(1) saturate(1.5)', '#6b4a1e'); strip(c, tint('audience', 'brightness(.75) sepia(.55)'), w, h * 1.03, min(h * .30, w * .40), w * .5 - Scenes.mouse.x * 14); },
+      front: `void main(){vec2 p=vec2((u.x-X)*R.x/R.y,u.y);vec2 z=vec2(n(vec2(u.x*22.,u.y*16.-T*1.8)),n(vec2(u.x*20.+9.,u.y*16.-T*1.5)))-.5;vec3 c=texture2D(S,u+z*.0034).rgb;float s=f5(p*vec2(1.4,2.7)+vec2(-T*.12,0.)+f3(p*3.));c=mix(c,vec3(.92,.70,.42),smoothstep(.45,.95,s)*smoothstep(.6,.1,u.y)*.5);gl_FragColor=vec4(post(c,.04),1);}` },
+    // নন্দিনী: a daughter-in-law alone at dusk, reaching toward a home she could not go to in time.
+    nandini: { from: 'jibon', need: ['hill', 'lover1'],
+      back: SKY('vec3(.035,.055,.13)', 'vec3(.40,.24,.30)', 'vec3(1.0,.62,.44)', 'vec3(.62,.28,.22)', 'vec2(.52,.30)', '.05'),
+      draw(s) { const { c, w, h, t } = s, x = at(w, h, .55) * w, H = min(h * .42, w * .64), g = h * .885; spr(c, tint('lover1', 'brightness(.6) saturate(.7)'), x + H * .1, g + h * .012, H * (1 + sin(t * .9) * .004)); ground(c, w, h, x, g, 'brightness(1)', '#0a0409'); },
+      front: AIR('vec3(.30,.24,.34)', '.6') }
+  };
+  Object.assign(SCENE, TALES);
+  // The same corridor with nobody in it, for stories where the dark itself is the threat.
+  SCENE.khali = { ...SCENE.bhoutik, need: ['ghost0'], calm: true, empty: true, from: 'bhoutik' };
+  SCENE.corridor.from = 'bhoutik';
+  Object.assign(Scenes.LOOK, { khali: Scenes.LOOK.bhoutik, bikel: { bg: '#7a3d1d', lo: '#2b1206', fg: '255,214,150' }, pukur: { bg: '#123038', lo: '#040f13', fg: '180,220,214' }, basonti: Scenes.LOOK.jibon, choitro: { bg: '#6e4a1c', lo: '#2a1a07', fg: '255,222,160' }, nandini: { bg: '#38243a', lo: '#0f0913', fg: '240,196,190' } });
   // Without WebGL. The haunted corridor still plays its whole story; the others drift slowly over a finished frame.
   const plain = (g, D, c, w, h, t, dt, P, age) => {
-    const ghost = g === 'bhoutik' || g === 'corridor', im = ghost ? null : load('poster-' + g);
+    const ghost = D.need[0] === 'ghost0', im = ghost ? null : load('poster-' + g);
     if (ghost ? !D.need.every(n => load(n).ok || img[n].bad) || !img.ghost0.ok : !im.ok) { P.born = age; return; }
     P.born ??= age; const s = { c, w, h, t: t % 1000, dt, a: Scenes.still && !dt ? 9 : age - P.born, P: P.D };
     if (ghost) { c.save(); D.draw(s); c.restore(); c.fillStyle = `rgba(2,3,6,${min(1, max(0, 1 - s.f * (s.l > .9 ? 1 : .86)))})`; c.fillRect(0, 0, w, h); return; }
     c.drawImage(im, ...cover(im, w, h, .68, at(w, h, .55), 1.07 + .05 * sin(t * .13), sin(t * .17) * 8 - Scenes.mouse.x * 9, cos(t * .15) * 5));
-    if (g === 'prem' || g === 'bidroho') { c.save(); D.over(s); c.restore(); }
+    if (g === 'prem' || g === 'bikel' || g === 'bidroho') { c.save(); D.over(s); c.restore(); }
   };
   const film = (g, D) => {
-    const back = old('x-' + (g === 'corridor' ? 'bhoutik' : g)), key = g;
+    const back = old('x-' + (D.from || g)), key = g;
     Scenes.add('x-' + g, {
-      make: k => { flat ? load(g === 'bhoutik' || g === 'corridor' ? 'ghost0' : 'poster-' + g) : D.need.forEach(load); return { D: D.make ? D.make(k) : {}, back: null, k }; },
+      make: k => { flat ? load(D.need[0] === 'ghost0' ? 'ghost0' : 'poster-' + g) : D.need.forEach(load); return { D: D.make ? D.make(k) : {}, back: null, k }; },
       draw(c, w, h, t, dt, P, f, lo, age) {
         if (flat || lost || D.dead) return plain(g, D, c, w, h, t, dt, P, age);
         const pics = D.need.map(n => img[n]), ready = (D.first ? D.first.map(n => img[n]) : pics).every(i => i.ok) && (!D.first || pics.every(i => i.ok || !i.bad));

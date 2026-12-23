@@ -169,7 +169,7 @@ footer{padding:2rem max(1.25rem,(100% - 76rem)/2);color:var(--soft);font-size:.9
 /* poems: the stage */
 .v{font-family:Tiro,serif}
 .theatre,.overture,.nextup{position:relative;overflow:hidden;background:linear-gradient(var(--bg),var(--lo));color:#fff}
-.theatre::before,.overture::before,.deep::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--lo) 4%,transparent 58%);opacity:.72}
+.theatre::before,.overture::before,.deep::before,.tale-head::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,var(--lo) 4%,transparent 58%);opacity:.72}
 .theatre .wrap,.overture .wrap{position:relative;z-index:1}
 .theatre .wrap{min-height:max(43rem,100svh);padding:calc(var(--barh) + .5rem) 0 1.75rem;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:2rem}
 .cast{align-self:center}.cast h1{font-weight:600;font-stretch:85%;font-size:1.35rem;line-height:1.4;color:var(--fg);margin-bottom:.2rem}
@@ -415,3 +415,6 @@ footer{padding:2rem max(1.25rem,(100% - 76rem)/2);color:var(--soft);font-size:.9
  .turn b{font-size:1.2rem}
 }
 @media print{.bar,footer,.turn,.acts,.scene{display:none}.head{background:none;color:#000}}
+
+.tale-head::before{background:linear-gradient(90deg,var(--lo) 6%,transparent 66%);opacity:.8}.tale-head .wrap{position:relative;z-index:1}
+@media(max-width:760px){.tale-head::before{background:var(--lo);opacity:.5}}

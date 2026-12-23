@@ -203,7 +203,7 @@ function perform(w) {
 
 // A 1080 x 1350 picture of the opening lines, for posting.
 async function picture(w) {
-  const poem = w.id[0] === 'k', k = poem ? w.genre : 'bhoutik', l = Scenes.LOOK[k], W = 1080, H = 1350, cv = el('canvas', { width: W, height: H }), c = cv.getContext('2d');
+  const poem = w.id[0] === 'k', k = poem ? w.genre : stage(w)[1], l = Scenes.LOOK[k], W = 1080, H = 1350, cv = el('canvas', { width: W, height: H }), c = cv.getContext('2d');
   await Promise.all([document.fonts.load('800 80px Anek', w.title), document.fonts.load('50px Tiro', w.text.slice(0, 200))]);
   const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, l.bg); g.addColorStop(1, l.lo); c.fillStyle = g; c.fillRect(0, 0, W, H);
   c.save(); c.globalAlpha = .8; Scenes.snapshot(c, k, W, H); c.restore(); c.textAlign = 'left'; c.textBaseline = 'alphabetic';
@@ -262,6 +262,10 @@ const views = {
 // Prose is stored exactly as written; a space after punctuation is added only on screen so long lines can wrap.
 function space(s) { return s.replace(/([।,;?!])(?=[\u0980-\u09ff])/g, '$1 '); }
 
+// Which scene plays behind each story, and the drawn one used for its picture.
+const STAGE = { 'প্রিয়া': ['bikel', 'prem'], 'অনিমেষের পুকুর': ['pukur', 'jibon'], 'বাসন্তী': ['basonti', 'jibon'], 'তৃতীয় পুরুষ': ['choitro', 'byango'], 'নন্দিনী': ['nandini', 'jibon'], 'রজ্জু': ['jibon', 'jibon'], 'বাঙ্গালী': ['byango', 'byango'], 'ক্ষ্যাপাটে': ['khali', 'bhoutik'], 'ক্লাব মেম্বার': ['khali', 'bhoutik'] };
+const stage = w => STAGE[Object.keys(STAGE).find(k => same(k, w.title))] || ['corridor', 'bhoutik'];
+
 function reader(w) {
   const poem = w.id[0] === 'k', set = poem ? order : Object.keys(TALE).flatMap(g => tales.filter(x => x.genre === g)), i = set.indexOf(w), song = songs.find(s => s.lyrics === w.id);
   const text = poem ? w.text.split('\n').map(l => l ? el('p', {}, l) : el('div', { class: 'gap' })) : lines(w).map(l => el('p', {}, space(l)));
@@ -269,9 +273,9 @@ function reader(w) {
   const meta = el('p', { class: 'sub' }, el('a', { href: poem ? '#/poems/' + w.genre : '#/stories' }, L((poem ? POEM : TALE)[w.genre])), w.in && [', ', el('span', { lang: 'bn' }, w.in.join(', '))], poem ? null : `, ${w.excerpt ? t('excerpt') : num(mins(w)) + ' ' + t('mins')}`);
   const acts = el('div', { class: 'acts' }, poem ? el('button', { class: 'btn', type: 'button', onclick: () => perform(w) }, t('perform')) : el('button', { class: 'btn', type: 'button', onclick: () => $('.sheet').scrollIntoView({ behavior: still ? 'auto' : 'smooth' }) }, t('open')),
     song && el('a', { class: 'btn', href: '#/songs' }, t('sungLink')), shareBtn(w), el('button', { class: 'btn o', type: 'button', onclick: () => picture(w) }, t('image')));
-  if (poem) look(w.genre); else { const c = Covers.color(w.title); look('bhoutik'); document.documentElement.style.setProperty('--bg', '#1b2440'); }
+  if (poem) look(w.genre); else look(stage(w)[0]);
   const top = poem ? head('x-' + w.genre, el('h1', { lang: 'bn' }, words(w.title, 0, 110)), meta, acts)
-    : el('header', { class: 'head tale-head' }, scene('x-corridor'), el('div', { class: 'wrap' }, cover(w), el('div', {}, el('h1', { lang: 'bn' }, words(w.title, 0, 110)), meta, acts)));
+    : el('header', { class: 'head tale-head' }, scene('x-' + stage(w)[0]), el('div', { class: 'wrap' }, cover(w), el('div', {}, el('h1', { lang: 'bn' }, words(w.title, 0, 110)), meta, acts)));
   return [!poem && el('div', { class: 'progress', 'aria-hidden': 'true' }), top,
     el('article', { class: 'sheet ' + (poem ? 'poem' : 'tale'), lang: 'bn' }, w.note && el('div', { class: 'note', lang }, t('n_' + w.note)), text, el('p', { class: 'sign' }, UI.name[0])),
     el('nav', { class: 'turn wrap', 'aria-label': `${t('prev')}, ${t('next')}` }, near(set[i - 1], 'prev'), near(set[i + 1], 'next'))].filter(Boolean);
