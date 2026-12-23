@@ -30,7 +30,7 @@ vec4 flame(vec2 p,float w,float t){p.x/=w;float y=p.y;vec2 q=vec2(p.x*2.6,y*2.1-
   const stage = flat ? null : mkTex(), stills = {};
 
   // Plates load only when their scene is first needed.
-  const img = {}; const load = n => img[n] ??= (() => { const i = new Image(); i.decoding = 'async'; i.src = `assets/film/${n}.webp`; i.onload = () => { i.ok = true; Scenes.nudge(); }; i.onerror = () => { i.bad = true; Scenes.nudge(); }; return i; })();
+  const img = {}; const load = n => img[n] ??= (() => { const i = new Image(); i.n = n; i.decoding = 'async'; i.src = `assets/film/${n}.webp`; i.onload = () => { i.ok = true; Scenes.nudge(); }; i.onerror = () => { i.bad = true; Scenes.nudge(); }; return i; })();
   let q = .8, slow = 0, fast = 0, seenAt = 0; // working resolution, lowered on slow devices
   const pace = now => { const d = now - seenAt; seenAt = now; if (d > 200 || d < 4) return; if (d > 30) { slow++; fast = 0; } else { fast++; slow = max(0, slow - .5); } if (slow > 24 && q > .36) { q = max(.36, q * .8); slow = 0; } };
 
@@ -46,7 +46,9 @@ vec4 flame(vec2 p,float w,float t){p.x/=w;float y=p.y;vec2 q=vec2(p.x*2.6,y*2.1-
   const at = (w, h, u) => { const l = w > h * 1.05 ? .4 : .04; return l + (.97 - l) * u; };
   const spr = (c, i, x, y, hgt, a = 1, sy = 1, frame, n) => { const fw = n ? i.width / n : i.width, W = fw / i.height * hgt; if (a <= 0) return; c.globalAlpha = a; c.save(); c.translate(x, y); c.scale(1, sy); if (n) c.drawImage(i, frame * fw, 0, fw, i.height, -W / 2, -hgt, W, hgt); else c.drawImage(i, -W / 2, -hgt, W, hgt); c.restore(); c.globalAlpha = 1; };
   const halo = (c, x, y, r, rgb, a) => { const g = c.createRadialGradient(x, y, 0, x, y, r); g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(.35, `rgba(${rgb},${a * .32})`); g.addColorStop(1, `rgba(${rgb},0)`); c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2); };
-  const strip = (c, i, w, base, hgt, off, a = 1) => { const W = i.width / i.height * hgt; c.globalAlpha = a; const S = W * .955; let x = ((off % S) + S) % S - W; for (; x < w; x += W * .955) c.drawImage(i, x, base - hgt, W, hgt); c.globalAlpha = 1; };
+  // A row of whole people, repeated. REP is how far apart the copies sit, as a share of the picture, so neighbours overlap like a real crowd.
+  const REP = { army0: 1.0228, army1: 1.1051, audience: 0.8727, crowd0: 0.9755, crowd1: 1.014, crowd2: 0.9832, people: 1.0675 };
+  const strip = (c, i, w, base, hgt, off, a = 1) => { const W = i.width / i.height * hgt, S = W * REP[i.n]; c.globalAlpha = a; for (let x = ((off % S) + S) % S - max(S, W); x < w; x += S) c.drawImage(i, x, base - hgt, W, hgt); c.globalAlpha = 1; };
   const mirror = (c, w, h, hz) => { const y = hz * h; c.save(); c.beginPath(); c.rect(0, y, w, h - y); c.clip(); c.translate(0, y * 2); c.scale(1, -1); c.drawImage(buf, 0, 0, buf.width, buf.height, 0, 0, w, h); c.restore(); };
   const WATER = (tint, dark, spark) => `void main(){float d=H-(1.-u.y);vec3 c;float y=1.-u.y;if(y<H){c=texture2D(S,u).rgb;}else{float z=(y-H)/(1.-H);float k=1./(z+.045);vec2 p=vec2((u.x-X)*R.x/R.y*k*1.15,k*2.6);float w=(f3(p*vec2(2.,3.4)+vec2(T*.32,T*.55))-.5)+.55*(f3(p*vec2(5.,9.)-vec2(T*.5,-T*.9))-.5);float ww=(f3(p*vec2(2.,3.4)+vec2(T*.32,T*.55)+vec2(.07,.0))-.5);vec2 o=vec2((w-ww)*.10+w*.010,w*.13)*smoothstep(0.,.18,z);vec2 s=vec2(u.x+o.x,min(1.-H-.002,u.y+o.y));c=texture2D(S,s).rgb;float fr=mix(.98,.58,smoothstep(0.,.9,z));c=c*fr*${tint}+${dark}*z;float gl=max(0.,w-.16)*2.6;c+=c*gl*${spark};}`;
 
@@ -147,7 +149,7 @@ vec2 p=(u-V.xy)*as/V.w;float y=p.y;if(y>-.04){float wd=.17+y*.42;vec2 q=vec2(p.x
   Scenes.LOOK.corridor = Scenes.LOOK.bhoutik; SCENE.corridor = { ...SCENE.bhoutik, need: ['ghost0', 'ghost1', 'ghost2'], calm: true };
 
   // Scenes for the stories. Each one is staged from the story itself.
-  const tints = {}, tint = (n, f) => tints[n + f] ??= (() => { const i = img[n], k = document.createElement('canvas'); k.width = i.naturalWidth; k.height = i.naturalHeight; const x = k.getContext('2d'); x.filter = f; x.drawImage(i, 0, 0); return k; })();
+  const tints = {}, tint = (n, f) => tints[n + f] ??= (() => { const i = img[n], k = document.createElement('canvas'); k.n = n; k.width = i.naturalWidth; k.height = i.naturalHeight; const x = k.getContext('2d'); x.filter = f; x.drawImage(i, 0, 0); return k; })();
   // Open sky with a low sun: hi and lo colour the sky, sun and glow the light, at places it.
   const SKY = (hi, lo, sun, glow, at, r) => `void main(){vec2 p=vec2((u.x-X)*R.x/R.y,u.y);vec3 c=mix(${lo},${hi},smoothstep(.08,.95,u.y));vec2 m=p-${at};float d=length(m);c+=${glow}*(.62*exp(-d*3.6)+.30*exp(-d*1.1));c=mix(c,${sun},smoothstep(${r},${r}*.93,d));vec2 q=p*vec2(.85,2.9)+vec2(T*.014,0.);float w=f3(q*1.8);float s=f5(q+w*.8),s2=f5(q+vec2(0.,.12)*clamp(m.y*6.,-1.,1.)+w*.8);float k=smoothstep(.50,.80,s);float l=clamp((s-s2)*3.+.5,0.,1.);c=mix(c,mix(${lo}*.62,min(${sun},vec3(1.5,1.3,.95)),l*(.35+.65*exp(-d*1.2))),k*.62*smoothstep(.12,.35,u.y));gl_FragColor=vec4(aces(c),1);}`;
   const AIR = (mist, a) => `void main(){vec2 p=vec2((u.x-X)*R.x/R.y,u.y);vec3 c=texture2D(S,u).rgb;float m=f5(p*vec2(1.1,3.)+vec2(T*.03,0.)+f3(p*2.));c=mix(c,${mist},smoothstep(.40,.95,m)*smoothstep(.42,.05,u.y)*${a});gl_FragColor=vec4(post(c,.03),1);}`;
