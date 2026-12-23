@@ -7,7 +7,11 @@ The poems, stories and songs of Junaid Ahmed Rupok (জুনাইদ আহম
 - 258 Bengali poems in 11 genres, with search by title or line
 - 12 short stories, including pieces written for the radio show "Suspense with RJ Rupok"
 - Original songs and covers
+- A radio dial that tunes through the poems, with an animated scene for each genre
+- "Watch this poem": a full-screen, line-by-line performance of any poem
+- Animated story covers, and any poem can be shared or saved as an image
 - Bengali and English interface
+- A pause button for all motion, and respect for the system's reduced-motion setting
 - No build step: plain HTML, CSS and JavaScript, served by GitHub Pages
 
 ## Add a new work
@@ -25,6 +29,15 @@ Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`,
 **Story:** the same in `data/stories.json`, with ids like `g013`. Genres: `bhoy`, `rohosso`, `monosto`, `somaj`, `prem-golpo`, `romyo`.
 
 **Song:** add an entry to `data/songs.json`. Genres: `original`, `hindi`, `english`. Give either `"drive":"<Google Drive file id>"` (the file must be shared with "Anyone with the link") or `"audio":"assets/audio/<file>"`. For a cover, name the original artist in `"by"`. For an original, `"lyrics"` can hold the id of the matching poem.
+
+## How it is built
+
+- `assets/scenes.js`: the animated scenes and the colours of each genre
+- `assets/covers.js`: story covers (keyed by story title) and the cassette
+- `assets/site.js`: pages, dial, performance mode, sharing
+- `assets/site.css`: styles and cover motion
+
+A new story needs a cover in `assets/covers.js`; without one it gets a plain cover.
 
 ## Run it locally
 
