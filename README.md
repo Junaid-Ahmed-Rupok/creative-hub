@@ -4,7 +4,7 @@ The poems, stories and songs of Junaid Ahmed Rupok (জুনাইদ আহম
 
 **Live site:** https://junaid-ahmed-rupok.github.io/creative-hub/
 
-- 254 Bengali poems in 11 genres, with search by title or line
+- 258 Bengali poems in 11 genres, with search by title or line
 - 12 short stories, including pieces written for the radio show "Suspense with RJ Rupok"
 - Original songs and covers
 - Bengali and English interface
@@ -17,7 +17,7 @@ Edit one file on GitHub and commit. The site updates by itself.
 **Poem:** add an entry to `data/poems.json`.
 
 ```json
-{"id":"k255","title":"শিরোনাম","genre":"prem","in":["সংকলন"],"text":"প্রথম লাইন\nদ্বিতীয় লাইন"}
+{"id":"k259","title":"শিরোনাম","genre":"prem","in":["সংকলন"],"text":"প্রথম লাইন\nদ্বিতীয় লাইন"}
 ```
 
 Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`, `prokriti`, `bhoutik`, `hashi`, `rosona`, `jibon`, `adhyatmik`, `itihas`, `byango`, `kahini`.
