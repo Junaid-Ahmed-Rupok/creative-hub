@@ -4,7 +4,7 @@ The poems, stories and songs of Junaid Ahmed Rupok (জুনাইদ আহম
 
 **Live site:** https://junaid-ahmed-rupok.github.io/creative-hub/
 
-- 226 Bengali poems in 11 genres, with search by title or line
+- 206 Bengali poems in 11 genres, with search by title or line
 - 12 short stories, including pieces written for the radio show "Suspense with RJ Rupok"
 - Original songs and covers
 - A radio dial that tunes through the poems, with an animated scene for each genre
