@@ -8,6 +8,7 @@ The poems, stories and songs of Junaid Ahmed Rupok (জুনাইদ আহম
 - 12 short stories, including pieces written for the radio show "Suspense with RJ Rupok"
 - Original songs and covers
 - A radio dial that tunes through the poems, with an animated scene for each genre
+- A full-screen stage for the poems: each genre has its own animated set piece, and its poems sit in objects that open to show the first line (burning posters, sealed letters, fogged windows, doors, covered plates, lamps, film, scrolls and more)
 - "Watch this poem": a full-screen, line-by-line performance of any poem
 - Animated story covers, and any poem can be shared or saved as an image
 - Bengali and English interface
@@ -33,6 +34,7 @@ Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`,
 ## How it is built
 
 - `assets/scenes.js`: the animated scenes and the colours of each genre
+- `assets/stages.js`: the full-screen set piece of each genre, used on the poems pages and in "Watch this poem"
 - `assets/covers.js`: story covers (keyed by story title) and the cassette
 - `assets/site.js`: pages, dial, performance mode, sharing
 - `assets/site.css`: styles and cover motion

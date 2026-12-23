@@ -92,18 +92,21 @@ const Scenes = (() => {
       } }
   };
 
+  // Names that start with "x-" are the full-screen set pieces from stages.js. They share the colours of their genre.
+  const base = k => LOOK[k.replace('x-', '')], mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+  if (matchMedia('(hover: hover)').matches) addEventListener('pointermove', e => { mouse.tx = e.clientX / innerWidth * 2 - 1; mouse.ty = e.clientY / innerHeight * 2 - 1; }, { passive: true });
   const live = new Set(); let still = matchMedia('(prefers-reduced-motion: reduce)').matches, last = 0, raf = 0;
   const seen = new IntersectionObserver(es => es.forEach(e => { const s = e.target._scene; if (s) { s.on = e.isIntersecting; if (s.on) { s.size(); s.paint(0); wake(); } } }), { rootMargin: '60px' });
   class Scene {
     constructor(canvas, kind, density = 1) { this.cv = canvas; this.c = canvas.getContext('2d'); this.d = density; this.t = rnd(20); this.on = false; canvas._scene = this; canvas.setAttribute('aria-hidden', 'true'); this.kind(kind); live.add(this); seen.observe(canvas); }
-    kind(k) { this.k = k; this.P = null; if (this.w) this.paint(0); }
+    kind(k) { this.k = k; this.P = null; this.age = still ? 7 : 0; if (this.w) this.paint(0); }
     size() { const r = Math.min(devicePixelRatio || 1, 1.5), w = this.cv.clientWidth, h = this.cv.clientHeight; if (!w || (w === this.w && h === this.h)) return; this.w = w; this.h = h; this.cv.width = w * r; this.cv.height = h * r; this.c.setTransform(r, 0, 0, r, 0, 0); this.P = null; }
-    paint(dt) { if (!this.w) return; const K = KIND[this.k]; this.t += dt; this.P ??= K.make(Math.min(1.25, this.w * this.h / 9e5) * this.d); this.c.clearRect(0, 0, this.w, this.h); K.draw(this.c, this.w, this.h, this.t, dt, this.P, LOOK[this.k].fg); }
+    paint(dt) { if (!this.w) return; const K = KIND[this.k]; this.t += dt; this.age += dt; this.P ??= K.make(Math.min(1.25, this.w * this.h / 9e5) * this.d); this.c.clearRect(0, 0, this.w, this.h); K.draw(this.c, this.w, this.h, this.t, dt, this.P, base(this.k).fg, base(this.k).lo, this.age); }
     end() { live.delete(this); seen.unobserve(this.cv); }
   }
   const tasks = new Set(); // other per-frame work, such as the radio wave
   function frame(now) {
-    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false;
+    raf = 0; const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; let busy = false; mouse.x += (mouse.tx - mouse.x) * .06; mouse.y += (mouse.ty - mouse.y) * .06;
     for (const s of live) { if (!s.cv.isConnected) { if (s.was) s.end(); continue; } s.was = true; if (s.on && !s.hold) { s.paint(dt); busy = true; } }
     for (const f of tasks) { if (f(dt) === false) tasks.delete(f); else busy = true; }
     if (busy && !still && !document.hidden) raf = requestAnimationFrame(frame);
@@ -111,6 +114,6 @@ const Scenes = (() => {
   function wake() { if (!raf && !still) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   addEventListener('resize', () => { for (const s of live) if (s.on) { s.size(); s.paint(0); } });
   document.addEventListener('visibilitychange', wake);
-  return { LOOK, Scene, wake, task: f => { tasks.add(f); wake(); }, get still() { return still; }, set still(v) { still = v; wake(); },
-    snapshot(ctx, k, w, h) { const K = KIND[k]; K.draw(ctx, w, h, 3.2, 0, K.make(1), LOOK[k].fg); } };
+  return { LOOK, Scene, glow, mouse, add: (k, v) => { KIND[k] = v; }, wake, task: f => { tasks.add(f); wake(); }, get still() { return still; }, set still(v) { still = v; wake(); },
+    snapshot(ctx, k, w, h) { const K = KIND[k]; K.draw(ctx, w, h, 3.2, 0, K.make(1), base(k).fg, base(k).lo, 7); } };
 })();
