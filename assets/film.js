@@ -1,12 +1,12 @@
 // The realistic scenes. Plates rendered in 3D (assets/film) are lit, moved and weathered here with WebGL.
-// If WebGL is missing or a plate fails to load, the drawn scenes from stages.js are used instead.
+// Without WebGL, finished frames of the same scenes are shown. If a plate fails to load, the drawn scenes from stages.js are used.
 (() => {
   const old = Scenes.get, { sin, cos, abs, min, max, floor, PI } = Math, TAU = PI * 2;
   const rnd = (a = 1, b) => b === undefined ? Math.random() * a : a + Math.random() * (b - a), list = (n, f) => Array.from({ length: Math.round(n) }, (_, i) => f(i));
   const sm = (a, b, x) => { x = min(1, max(0, (x - a) / (b - a))); return x * x * (3 - 2 * x); };
   const glc = document.createElement('canvas'), buf = document.createElement('canvas'), bc = buf.getContext('2d');
   const gl = glc.getContext('webgl', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance' });
-  if (!gl || gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision < 23) return;
+  const flat = !gl || gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT).precision < 23; // no usable WebGL: show the finished frames, moved gently
   let lost = false; glc.addEventListener('webglcontextlost', e => { e.preventDefault(); lost = true; });
 
   const HEAD = `precision highp float;varying vec2 u;uniform vec2 R;uniform float T,A,X,H,F,L;uniform vec4 V;uniform vec2 M;uniform sampler2D S,I;
@@ -23,11 +23,11 @@ vec4 flame(vec2 p,float w,float t){p.x/=w;float y=p.y;vec2 q=vec2(p.x*2.6,y*2.1-
 `;
   const VS = 'attribute vec2 a;varying vec2 u;void main(){u=a*.5+.5;gl_Position=vec4(a,0,1);}';
   const sh = (t, s) => { const x = gl.createShader(t); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); return x; };
-  const vs = sh(gl.VERTEX_SHADER, VS); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const vs = flat ? null : sh(gl.VERTEX_SHADER, VS); if (!flat) gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); if (!flat) gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
   const progs = {};
   const prog = (k, src) => { if (progs[k]) return progs[k]; const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, sh(gl.FRAGMENT_SHADER, HEAD + src)); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); const u = {}; for (const n of ['R', 'T', 'A', 'X', 'H', 'F', 'L', 'V', 'M', 'S', 'I']) u[n] = gl.getUniformLocation(p, n); return progs[k] = { p, u }; };
   const mkTex = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; };
-  const stage = mkTex(), stills = {};
+  const stage = flat ? null : mkTex(), stills = {};
 
   // Plates load only when their scene is first needed.
   const img = {}; const load = n => img[n] ??= (() => { const i = new Image(); i.decoding = 'async'; i.src = `assets/film/${n}.webp`; i.onload = () => { i.ok = true; Scenes.nudge(); }; i.onerror = () => { i.bad = true; Scenes.nudge(); }; return i; })();
@@ -145,13 +145,23 @@ vec2 p=(u-V.xy)*as/V.w;float y=p.y;if(y>-.04){float wd=.17+y*.42;vec2 q=vec2(p.x
   };
 
   Scenes.LOOK.corridor = Scenes.LOOK.bhoutik; SCENE.corridor = { ...SCENE.bhoutik, need: ['ghost0', 'ghost1', 'ghost2'], calm: true };
+  // Without WebGL. The haunted corridor still plays its whole story; the others drift slowly over a finished frame.
+  const plain = (g, D, c, w, h, t, dt, P, age) => {
+    const ghost = g === 'bhoutik' || g === 'corridor', im = ghost ? null : load('poster-' + g);
+    if (ghost ? !D.need.every(n => load(n).ok || img[n].bad) || !img.ghost0.ok : !im.ok) { P.born = age; return; }
+    P.born ??= age; const s = { c, w, h, t: t % 1000, dt, a: Scenes.still && !dt ? 9 : age - P.born, P: P.D };
+    if (ghost) { c.save(); D.draw(s); c.restore(); c.fillStyle = `rgba(2,3,6,${min(1, max(0, 1 - s.f * (s.l > .9 ? 1 : .86)))})`; c.fillRect(0, 0, w, h); return; }
+    c.drawImage(im, ...cover(im, w, h, .68, at(w, h, .55), 1.07 + .05 * sin(t * .13), sin(t * .17) * 8 - Scenes.mouse.x * 9, cos(t * .15) * 5));
+    if (g === 'prem' || g === 'bidroho') { c.save(); D.over(s); c.restore(); }
+  };
   const film = (g, D) => {
     const back = old('x-' + (g === 'corridor' ? 'bhoutik' : g)), key = g;
     Scenes.add('x-' + g, {
-      make: k => { (D.need || []).forEach(load); return { D: D.make ? D.make(k) : {}, back: null, k }; },
+      make: k => { flat ? load(g === 'bhoutik' || g === 'corridor' ? 'ghost0' : 'poster-' + g) : D.need.forEach(load); return { D: D.make ? D.make(k) : {}, back: null, k }; },
       draw(c, w, h, t, dt, P, f, lo, age) {
+        if (flat || lost || D.dead) return plain(g, D, c, w, h, t, dt, P, age);
         const pics = D.need.map(n => img[n]), ready = (D.first ? D.first.map(n => img[n]) : pics).every(i => i.ok) && (!D.first || pics.every(i => i.ok || !i.bad));
-        if (lost || pics.some(i => i.bad) || D.dead) { P.back ??= back.make(P.k); return back.draw(c, w, h, t, dt, P.back, f, lo, age); }
+        if (pics.some(i => i.bad)) { P.back ??= back.make(P.k); return back.draw(c, w, h, t, dt, P.back, f, lo, age); }
         if (!ready) { P.born = age; return; }
         P.born ??= age; pace(performance.now());
         const s = { c: bc, w, h, t: t % 1000, dt, a: Scenes.still && !dt ? 9 : age - P.born, P: P.D }, dpr = min(1.25, devicePixelRatio || 1), W = max(2, Math.round(min(1500, w * dpr) * q)), H = max(2, Math.round(W * h / w));
