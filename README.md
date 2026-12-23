@@ -29,7 +29,7 @@ Use the next free `id`, and `\n` for each line break. Genres: `bidroho`, `prem`,
 
 **Story:** the same in `data/stories.json`, with ids like `g013`. Genres: `bhoy`, `rohosso`, `monosto`, `somaj`, `prem-golpo`, `romyo`.
 
-**Song:** add an entry to `data/songs.json`. Genres: `original`, `hindi`, `english`. Give either `"drive":"<Google Drive file id>"` (the file must be shared with "Anyone with the link") or `"audio":"assets/audio/<file>"`. For a cover, name the original artist in `"by"`. For an original, `"lyrics"` can hold the id of the matching poem.
+**Song:** add an entry to `data/songs.json`. Genres: `original`, `hindi`, `english`. Give either `"drive":"<Google Drive file id>"` (the file must be shared with "Anyone with the link") or `"video":"assets/video/<file>.mp4"` (with a cover picture of the same name ending in `.webp`; keep videos well under 100 MB) or `"audio":"assets/audio/<file>"`. For a cover, name the original artist in `"by"`. For an original, `"lyrics"` can hold the id of the matching poem.
 
 ## How it is built
 
