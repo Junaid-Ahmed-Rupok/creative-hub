@@ -49,6 +49,33 @@ const UI = {
   n_suicide: ['এই কবিতায় আত্মহত্যার উল্লেখ আছে।', 'This poem refers to suicide.'],
   fail: ['লেখাগুলো আনা যায়নি। ইন্টারনেট দেখে পাতাটি আবার খুলুন।', 'The works could not be loaded. Check your connection and reload the page.'],
   missing: ['এই লেখাটি পাওয়া যায়নি।', 'That page does not exist.'], home: ['প্রথম পাতায় ফিরুন', 'Go to the home page'],
+  deeds: [[
+    ['লেখা, গান আর মঞ্চ', [
+      '"Sob Odvuture" কবিতা সংকলনের লেখক, নয়টি ভাগে ৫৪টি কবিতা।',
+      'বিশ্ববিদ্যালয়ে পড়ার সময় একটি ব্যান্ডের আমন্ত্রণে তাদের জন্য গান লিখেছি।',
+      'স্বাধীনতা দিবসের চিত্রাঙ্কন প্রতিযোগিতায় প্রায় ২০০ জনের মধ্যে দ্বিতীয়, পরের বছর তৃতীয়।',
+      'কবিতা আবৃত্তি প্রতিযোগিতায় তৃতীয়।']],
+    ['নেতৃত্ব ও খেলা', [
+      'মহাদেবপুর সরকারি প্রাথমিক বিদ্যালয়ের ৫০ জনের কুচকাওয়াজ দলের অধিনায়ক। আমাদের দল আন্তঃস্কুল প্রতিযোগিতায় দ্বিতীয় হয়, সেটিই ছিল স্কুলের প্রথম পুরস্কার।',
+      'পাবনা ক্যাডেট কলেজের সেরা বানানবিদ (Best Speller), ২০১৪। বানান প্রতিযোগিতায় চারবার বিভাগীয় পর্বে।',
+      'স্কুলের ক্রিকেট দল আর ক্যাডেট কলেজের জুনিয়র ভলিবল দলের অধিনায়ক।']],
+    ['গবেষণা', [
+      'সাউথইস্ট বিশ্ববিদ্যালয়ের Center for Artificial Intelligence and Robotics (CAIR)-এ গবেষণা সহকারী, ২০২৬ থেকে।',
+      'সেরা গবেষণাপত্রের পুরস্কার দুবার, ২০২৫ ও ২০২৬ সালে।']]
+  ], [
+    ['Writing, music and stage', [
+      'Author of "Sob Odvuture", a collection of 54 poems in nine sections.',
+      'Wrote lyrics for a band at university, at their invitation.',
+      'Second among about 200 entrants in the Liberation Day art competition, and third the year after.',
+      'Third in a poetry recitation competition.']],
+    ['Leadership and sport', [
+      'Commanded the 50-member parade team of Mohadevpur Government Primary School. We came second in the inter-school competition, the first prize the school had ever won.',
+      'Best Speller, Pabna Cadet College, 2014. Reached the divisional round of the spelling bee four times.',
+      'Captain of the school cricket team and of the junior volleyball team at Pabna Cadet College.']],
+    ['Research', [
+      'Research Assistant at the Center for Artificial Intelligence and Robotics (CAIR), Southeast University, since 2026.',
+      'Best paper awards in 2025 and 2026.']]
+  ]],
   meDesk: ['হেডফোন পরে ল্যাপটপে কাজ করছেন জুনাইদ আহমেদ রূপক, আঁকা ছবি', 'Illustration of Junaid Ahmed Rupok at his laptop, wearing headphones'], mePhoto: ['জুনাইদ আহমেদ রূপক', 'Junaid Ahmed Rupok'],
   bio: [[
     'আমি জুনাইদ আহমেদ রূপক। বাংলায় কবিতা ও ছোটগল্প লিখি, গান লিখি, সুর করি আর গাই।',
@@ -259,7 +286,7 @@ const views = {
   songs: () => { look('prem'); return [head('x-prem', el('h1', {}, t('songs')), el('p', { class: 'sub' }, t('songsSub'))), el('div', { class: 'wrap page' }, songs.map(songItem))]; },
   about: () => { look('adhyatmik'); const c = el('div', { class: 'clock' });
     c.innerHTML = '<img src="assets/film/clock.webp" alt="" width="550" height="550"><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M97.6 60h4.8v52h-4.8z" transform="rotate(-30 100 100)"/><path d="M98.2 38h3.6v75h-3.6z"/><path class="sec-hand" d="M99.3 34h1.4v84h-1.4z" fill="#a3151f"/><circle cx="100" cy="100" r="4.6"/></svg>';
-    return [head('x-adhyatmik', el('h1', {}, t('about')), el('p', { class: 'sub' }, t('lead'))), el('div', { class: 'wrap page about' }, el('div', {}, t('bio').map(p => el('p', {}, p)), el('p', {}, el('a', { class: 'btn', href: 'https://junaid-ahmed-rupok.github.io/My-World/' }, t('portfolio')))),
+    return [head('x-adhyatmik', el('h1', {}, t('about')), el('p', { class: 'sub' }, t('lead'))), el('div', { class: 'wrap page about' }, el('div', {}, t('bio').map(p => el('p', {}, p)), t('deeds').map(([h, l]) => el('section', { class: 'deeds' }, el('h2', {}, h), el('ul', {}, l.map(x => el('li', {}, x))))), el('p', {}, el('a', { class: 'btn', href: 'https://junaid-ahmed-rupok.github.io/My-World/' }, t('portfolio')))),
       el('div', { class: 'me' }, el('img', { class: 'print', src: 'assets/me/junaid-desk.webp', alt: t('meDesk'), width: 1002, height: 1122 }), el('img', { class: 'print small', src: 'assets/me/junaid.webp', alt: t('mePhoto'), width: 300, height: 400 }), c))]; }
 };
 
