@@ -228,15 +228,15 @@ function songItem(s) {
   const deck = el('div', { class: 'deck' }), art = el('div', { class: 'tapeart' }); art.innerHTML = `<img src="assets/film/tape${songs.indexOf(s) % 4}.webp" alt="" width="880" height="564"><img class="reel" src="assets/film/reel.webp" alt=""><img class="reel r" src="assets/film/reel.webp" alt="">`;
   art.append(el('b', {}, s.title));
   let act;
-  if (s.video) {
-    deck.classList.add('film'); deck.append(el('video', { controls: '', playsinline: '', preload: 'none', src: s.video, poster: s.video.replace(/mp4$/, 'webp'), width: 720, height: 1280, 'aria-label': s.title }));
-  } else if (s.audio) {
+  if (s.audio) {
     const au = el('audio', { controls: '', preload: 'none', src: s.audio, 'aria-label': s.title });
     for (const [e, on] of [['play', 1], ['pause', 0], ['ended', 0]]) au.addEventListener(e, () => deck.classList.toggle('on', !!on));
     deck.append(art); act = au;
   } else {
     act = el('button', { class: 'btn', type: 'button', 'aria-label': `${t('play')}: ${s.title}`, onclick: () => {
-      deck.replaceChildren(el('iframe', { src: `https://drive.google.com/file/d/${s.drive}/preview`, allow: 'autoplay; fullscreen', allowfullscreen: '', title: s.title })); deck.classList.add('film'); act.remove(); } }, t('play'));
+      const v = s.video && el('video', { controls: '', playsinline: '', tabindex: '-1', src: s.video, poster: s.video.replace(/mp4$/, 'webp'), width: 720, height: 1280, 'aria-label': s.title });
+      deck.replaceChildren(v || el('iframe', { src: `https://drive.google.com/file/d/${s.drive}/preview`, allow: 'autoplay; fullscreen', allowfullscreen: '', title: s.title })); deck.classList.add('film'); act.remove();
+      if (v) { v.focus({ preventScroll: true }); v.play().catch(() => {}); } } }, t('play'));
     deck.append(art);
   }
   return el('article', { class: 'song' }, deck, el('div', {}, el('h3', {}, s.title), el('p', {}, L(SONG[s.genre])),
